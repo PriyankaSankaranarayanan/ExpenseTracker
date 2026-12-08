@@ -1,0 +1,10 @@
+ExpenseTracker/
+│
+├── .gitignore
+├── README.md
+├── .vscode/
+│   └── settings.json
+│
+└── src/
+    └── model/
+        └── Expense.java
