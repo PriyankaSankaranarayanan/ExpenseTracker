@@ -80,4 +80,8 @@ public class Expense{
     public void setDescription(String description) {
     this.description = (description == null) ? "" : description.trim();
 }
+@Override 
+    public String toString(){
+        return "ExpenseId: " + expenseId + "\n Title: " + title + "\n Amount: " + amount + "\n Category: " + category + "\n Date: " + date + "\n Description: " + description;
+    }
 }
