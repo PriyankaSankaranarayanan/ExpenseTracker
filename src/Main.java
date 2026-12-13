@@ -1,16 +1,20 @@
 
+
 import model.Expense;
 import service.ExpenseService;
 
 import java.util.Scanner;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.sql.SQLException;
 
 public class Main {
+
     public static int getInt(Scanner sc, String prompt) {
         while (true) {
             System.out.print(prompt);
             String input = sc.nextLine();
+
             try {
                 return Integer.parseInt(input);
             } catch (NumberFormatException e) {
@@ -18,10 +22,12 @@ public class Main {
             }
         }
     }
+
     public static double getDouble(Scanner sc, String prompt) {
         while (true) {
             System.out.print(prompt);
             String input = sc.nextLine();
+
             try {
                 return Double.parseDouble(input);
             } catch (NumberFormatException e) {
@@ -29,10 +35,12 @@ public class Main {
             }
         }
     }
+
     public static LocalDate getDate(Scanner sc, String prompt) {
         while (true) {
             System.out.print(prompt);
             String input = sc.nextLine();
+
             try {
                 return LocalDate.parse(input);
             } catch (DateTimeParseException e) {
@@ -61,34 +69,25 @@ public class Main {
             System.out.println("6. Calculate Total");
             System.out.println("7. Exit");
             System.out.println("================================");
-            
 
-            int choice=getInt(sc, "Enter your choice: "); // Use the getInt method to ensure valid input
+            int choice = getInt(sc, "Enter your choice: ");
 
-            
+            try {
+                switch (choice) {
 
-            switch (choice) {
-
-                // ADD EXPENSE
-                case 1:
-                    try {
-                        
+                    // ADD EXPENSE
+                    case 1:
                         int id = getInt(sc, "Enter Expense ID: ");
-                        
 
                         System.out.print("Enter Title: ");
                         String title = sc.nextLine();
 
-                        
-                        double amount= getDouble(sc, "Enter Amount: ");
-                        
+                        double amount = getDouble(sc, "Enter Amount: ");
 
                         System.out.print("Enter Category: ");
                         String category = sc.nextLine();
 
-                        
-                        LocalDate date=getDate(sc, "Enter Date (YYYY-MM-DD): ");
-                        
+                        LocalDate date = getDate(sc, "Enter Date (YYYY-MM-DD): ");
 
                         System.out.print("Enter Description: ");
                         String description = sc.nextLine();
@@ -98,40 +97,31 @@ public class Main {
                         );
 
                         service.addExpense(expense);
+                        break;
 
-                    } catch (IllegalArgumentException | DateTimeParseException e) {
-                        System.out.println("Error: " + e.getMessage());
-                    }
-                    break;
+                    // VIEW EXPENSES
+                    case 2:
+                        service.viewExpenses();
+                        break;
 
-                // VIEW EXPENSES
-                case 2:
-                    service.viewExpenses();
-                    break;
-
-                // SEARCH EXPENSE
-                case 3:
-                    
+                    // SEARCH EXPENSE
+                    case 3:
                         int searchId = getInt(sc, "Enter Expense ID to search: ");
                         service.searchExpense(searchId);
-                    break;
+                        break;
 
-                // UPDATE EXPENSE
-                case 4:
-                    try {
-                       
+                    // UPDATE EXPENSE
+                    case 4:
                         int updateId = getInt(sc, "Enter Expense ID to update: ");
 
                         System.out.print("Enter New Title: ");
                         String newTitle = sc.nextLine();
 
-                        
                         double newAmount = getDouble(sc, "Enter New Amount: ");
 
                         System.out.print("Enter New Category: ");
                         String newCategory = sc.nextLine();
 
-                       
                         LocalDate newDate = getDate(sc, "Enter New Date (YYYY-MM-DD): ");
 
                         System.out.print("Enter New Description: ");
@@ -145,33 +135,36 @@ public class Main {
                             newDate,
                             newDescription
                         );
+                        break;
 
-                    } catch (IllegalArgumentException  e) {
-                        System.out.println("Update failed: " + e.getMessage());
-                    }
-                    break;
-
-                // DELETE EXPENSE
-                case 5:
-                      int deleteId = getInt(sc, "Enter Expense ID to delete: ");
+                    // DELETE EXPENSE
+                    case 5:
+                        int deleteId = getInt(sc, "Enter Expense ID to delete: ");
                         service.deleteExpense(deleteId);
-                    break;
+                        break;
 
-                // CALCULATE TOTAL
-                case 6:
-                    double total = service.calculateTotal();
+                    // CALCULATE TOTAL
+                    case 6:
+                        double total = service.calculateTotal();
+                        System.out.println("Total Expenses: Rs. " + total);
+                        break;
 
-                    System.out.println("Total Expenses: Rs. " + total);
-                    break;
+                    // EXIT
+                    case 7:
+                        running = false;
+                        System.out.println("Thank you for using Personal Expense Tracker!");
+                        break;
 
-                // EXIT
-                case 7:
-                    running = false;
-                    System.out.println("Thank you for using Personal Expense Tracker!");
-                    break;
+                    default:
+                        System.out.println("Invalid choice. Please select 1-7.");
+                }
 
-                default:
-                    System.out.println("Invalid choice. Please select 1-7.");
+            } catch (IllegalArgumentException e) {
+                System.out.println("Invalid data: " + e.getMessage());
+
+            } catch (SQLException e) {
+                System.out.println("Database error: " + e.getMessage());
+                e.printStackTrace();
             }
         }
 

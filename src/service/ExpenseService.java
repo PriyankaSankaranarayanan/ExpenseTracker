@@ -1,68 +1,121 @@
+
 package service;
+
 import model.Expense;
-import java.util.ArrayList;
+import repository.ExpenseRepository;
+
 import java.time.LocalDate;
+import java.sql.SQLException;
 import java.util.List;
-public class ExpenseService{
-    private List<Expense> expenses = new ArrayList<>();
-    public void addExpense(Expense expense){
-        if(expense == null){
+
+public class ExpenseService {
+
+    private final ExpenseRepository repository = new ExpenseRepository();
+
+    // 1. ADD EXPENSE
+    public void addExpense(Expense expense) throws SQLException {
+
+        if (expense == null) {
             throw new IllegalArgumentException("Expense cannot be null");
         }
-        if(expenses.stream().anyMatch(e -> e.getExpenseId() == expense.getExpenseId())){
-            throw new IllegalArgumentException("Expense with ID " + expense.getExpenseId() + " already exists");
+
+        Expense existing = repository.searchExpense(expense.getExpenseId());
+
+        if (existing != null) {
+            throw new IllegalArgumentException(
+                "Expense with ID " + expense.getExpenseId() + " already exists"
+            );
         }
-        expenses.add(expense);
+
+        repository.addExpense(expense);
+
+        System.out.println("Expense added successfully!");
     }
-    public void viewExpenses(){
-        if(expenses.isEmpty()){
+
+
+    // 2. VIEW ALL EXPENSES
+    public void viewExpenses() throws SQLException {
+
+        List<Expense> expenses = repository.viewAllExpenses();
+
+        if (expenses.isEmpty()) {
             System.out.println("No expenses found.");
             return;
         }
-        for(Expense expense: expenses){
+
+        for (Expense expense : expenses) {
             System.out.println(expense);
+            System.out.println("-------------------------");
         }
     }
-    public double calculateTotal(){
-        double total=0;
-        for(Expense expense: expenses){
+
+
+    // 3. CALCULATE TOTAL
+    public double calculateTotal() throws SQLException {
+
+        double total = 0;
+
+        List<Expense> expenses = repository.viewAllExpenses();
+
+        for (Expense expense : expenses) {
             total += expense.getAmount();
         }
+
         return total;
     }
-    public void deleteExpense(int expenseId){
-        boolean deleted = expenses.removeIf(expense -> expense.getExpenseId() == expenseId);
-        if(deleted){
-            System.out.println("Expense with ID " + expenseId + " deleted");
+
+
+    // 4. DELETE EXPENSE
+    public void deleteExpense(int expenseId) throws SQLException {
+
+        boolean deleted = repository.deleteExpense(expenseId);
+
+        if (deleted) {
+            System.out.println("Expense with ID " + expenseId + " deleted.");
         } else {
             System.out.println("Expense with ID " + expenseId + " not found.");
         }
     }
-    public void searchExpense(int expenseId){
-        for(Expense expense: expenses){
-            if(expense.getExpenseId() == expenseId){
-                System.out.println(expense);
-                return;
-            }
+
+
+    // 5. SEARCH EXPENSE
+    public void searchExpense(int expenseId) throws SQLException {
+
+        Expense expense = repository.searchExpense(expenseId);
+
+        if (expense != null) {
+            System.out.println(expense);
+        } else {
+            System.out.println("Expense with ID " + expenseId + " not found.");
         }
-        System.out.println("Expense with ID " + expenseId + " not found.");
     }
-    public void updateExpense(int expenseId,String title,double amount,String category,LocalDate date,String description){
-        for(Expense expense: expenses){
-            if(expense.getExpenseId() == expenseId){
-                Expense temp = new Expense(
-                expenseId, title, amount, category, date, description
-            );
-                expense.setTitle(temp.getTitle());
-                expense.setAmount(temp.getAmount());
-                expense.setCategory(temp.getCategory());
-                expense.setDate(temp.getDate());
-                expense.setDescription(temp.getDescription());
-                System.out.println("Expense with ID " + expenseId + " updated");
-                return;
-            }
+
+
+    // 6. UPDATE EXPENSE
+    public void updateExpense(
+            int expenseId,
+            String title,
+            double amount,
+            String category,
+            LocalDate date,
+            String description) throws SQLException {
+
+        // Create a temporary object to validate the new values
+        Expense updatedExpense = new Expense(
+            expenseId,
+            title,
+            amount,
+            category,
+            date,
+            description
+        );
+
+        boolean updated = repository.updateExpense(updatedExpense);
+
+        if (updated) {
+            System.out.println("Expense with ID " + expenseId + " updated.");
+        } else {
+            System.out.println("Expense with ID " + expenseId + " not found.");
         }
-        System.out.println("Expense with ID " + expenseId + " not found.");
     }
-    
 }
